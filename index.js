@@ -17,16 +17,16 @@ const salt = bcrypt.genSaltSync(10);
 const secret = process.env.JWT_SECRET;
 
 app.use(cors({
-  credentials: true,
-  origin: true
+    credentials: true,
+    origin: true
 }));
 app.use(express.json());
 app.use(cookieParser());
 app.use('/uploads', express.static(__dirname + '/uploads'));
 
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch(err => console.error("Mongo error:", err));
+    .then(() => console.log("MongoDB connected"))
+    .catch(err => console.error("Mongo error:", err));
 
 app.post('/register', async (req, res) => {
     const { username, password } = req.body;
@@ -50,10 +50,15 @@ app.post('/login', async (req, res) => {
         //logged in
         jwt.sign({ username, id: userDoc._id }, secret, {}, (err, token) => {
             if (err) throw err;
-            res.cookie("token", token).json({
+            res.cookie("token", token, {
+                httpOnly: true,
+                sameSite: "none",
+                secure: true
+            }).json({
                 id: userDoc._id,
                 username,
             });
+
         });
     } else {
         res.status(400).json("Wrong credentials");
@@ -170,5 +175,5 @@ app.get('/comment/:postId', async (req, res) => {
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+    console.log(`Server running on port ${PORT}`);
 });
